@@ -1,0 +1,30 @@
+---
+import { Font } from 'astro:assets';
+import Mark from '../assets/mark.svg';
+import '../styles.css';
+---
+<!doctype html>
+<html lang="ro">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>404 — HAPPINESS Beauty Salon</title>
+  <meta name="robots" content="noindex, nofollow" />
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <Font cssVariable="--font-sans" />
+  <Font cssVariable="--font-serif" />
+</head>
+<body>
+  <main class="cta notfound">
+    <div class="wrap cta__in">
+      <Mark class="cta__mark" aria-hidden="true" />
+      <h1>Pagina nu a fost găsită</h1>
+      <p class="lead" lang="ru">Страница не найдена</p>
+      <div class="actions">
+        <a class="btn btn--gold" href="/">Acasă</a>
+        <a class="btn btn--gold" href="/ru/" lang="ru">На главную</a>
+      </div>
+    </div>
+  </main>
+</body>
+</html>

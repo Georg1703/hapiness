@@ -1,0 +1,321 @@
+---
+import { Font, Image, Picture } from 'astro:assets';
+import Mark from '../assets/mark.svg';
+import { gallery, money, num, photos, prices, reviews, reviewsLabel, services, site, t, team, type Lang } from '../data';
+import '../styles.css';
+
+const { lang } = Astro.props as { lang: Lang };
+const c = t[lang];
+const other: Lang = lang === 'ro' ? 'ru' : 'ro';
+const path = (l: Lang) => (l === 'ro' ? '/' : '/ru/');
+const url = (l: Lang) => new URL(path(l), Astro.site).href;
+const rating = num(lang, site.rating);
+const fmt = ['avif', 'webp'];
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'BeautySalon',
+  name: 'HAPPINESS Beauty Salon',
+  url: url(lang),
+  image: new URL(photos.team.src, Astro.site).href,
+  telephone: site.phone,
+  priceRange: '150–4800 MDL',
+  address: { '@type': 'PostalAddress', streetAddress: 'Strada Bogdan Voievod 1H', addressLocality: 'Chișinău', addressCountry: 'MD' },
+  geo: { '@type': 'GeoCoordinates', latitude: site.geo.lat, longitude: site.geo.lng },
+  openingHoursSpecification: [{
+    '@type': 'OpeningHoursSpecification',
+    dayOfWeek: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'],
+    opens: '09:00', closes: '19:00',
+  }],
+  sameAs: [site.instagram, site.facebook],
+};
+---
+<!doctype html>
+<html lang={lang}>
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>{c.title}</title>
+  <meta name="description" content={c.desc} />
+  {site.noindex && <meta name="robots" content="noindex, nofollow" />}
+  <link rel="canonical" href={url(lang)} />
+  <link rel="alternate" hreflang="ro" href={url('ro')} />
+  <link rel="alternate" hreflang="ru" href={url('ru')} />
+  <link rel="alternate" hreflang="x-default" href={url('ro')} />
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <meta name="theme-color" content="#f7f3ee" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content={c.title} />
+  <meta property="og:description" content={c.desc} />
+  <meta property="og:image" content={new URL(photos.team.src, Astro.site).href} />
+  <meta property="og:locale" content={lang === 'ro' ? 'ro_MD' : 'ru_MD'} />
+  <!-- preload only above-the-fold text: body copy + hero title; the rest loads on demand -->
+  <Font cssVariable="--font-sans" preload={[{ weight: 300, subset: lang === 'ro' ? 'latin' : 'cyrillic' }]} />
+  <Font cssVariable="--font-serif" preload={[{ weight: 300, subset: 'latin' }]} />
+  <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
+</head>
+<body>
+  <header class="top">
+    <div class="wrap top__in">
+      <a class="logo" href={path(lang)} aria-label="Happiness Beauty Salon">
+        <Mark class="logo__mark" aria-hidden="true" />
+        <span class="logo__word">happiness</span>
+      </a>
+      <nav class="top__nav" aria-label={c.menu}>
+        {c.nav.map(([id, label]) => <a href={`#${id}`}>{label}</a>)}
+      </nav>
+      <a class="lang" href={path(other)} hreflang={other} lang={other} title={c.otherLang}>{other.toUpperCase()}</a>
+      <a class="btn btn--dark top__cta" href={site.booking} target="_blank" rel="noopener">{c.bookShort}</a>
+      <button class="burger" popovertarget="menu" aria-label={c.menu}><span></span></button>
+    </div>
+  </header>
+  <nav id="menu" popover class="sheet" aria-label={c.menu} onclick="if (event.target.closest('a')) this.hidePopover()">
+    {c.nav.map(([id, label]) => <a href={`#${id}`}>{label}</a>)}
+    <a class="btn btn--dark" href={site.booking} target="_blank" rel="noopener">{c.book}</a>
+    <button class="sheet__close" popovertarget="menu" popovertargetaction="hide">{c.close} ✕</button>
+  </nav>
+
+  <main>
+    <section class="hero">
+      <Mark class="hero__mark" aria-hidden="true" />
+      <div class="wrap hero__in">
+        <div class="hero__text">
+          <h1>
+            <span class="kicker">{c.heroEyebrow}</span>
+            <span class="hero__title">Beauty, <em>but felt.</em></span>
+          </h1>
+          <p class="lead">{c.heroLead}</p>
+          <div class="actions">
+            <a class="btn btn--dark" href={site.booking} target="_blank" rel="noopener">{c.book}</a>
+            <a class="btn btn--line" href={`tel:${site.phone}`}>{site.phoneLabel}</a>
+          </div>
+          <a class="rating" href={site.maps} target="_blank" rel="noopener">
+            <span class="stars" aria-hidden="true">★★★★★</span>
+            <strong>{rating}</strong> · {reviewsLabel(lang, site.reviewCount)} {c.onGoogle}
+          </a>
+        </div>
+        <div class="hero__media">
+          <Picture src={photos.hero} formats={fmt} widths={[480, 760, 1100]} sizes="(min-width: 900px) 42vw, 90vw" alt={c.heroAlt} class="arch hero__img" loading="eager" fetchpriority="high" />
+          <Picture src={photos.nails1} formats={fmt} widths={[240, 400]} sizes="180px" alt="" class="hero__bubble" loading="eager" />
+        </div>
+      </div>
+    </section>
+
+    <section class="stats" aria-label="Happiness">
+      <ul class="wrap stats__in">
+        {c.stats.map(([n, l]) => <li><strong>{n.replace('★', '')}{n.endsWith('★') && <i class="stars">★</i>}</strong><span>{l}</span></li>)}
+      </ul>
+    </section>
+
+    <section class="story">
+      <div class="wrap story__in">
+        <div class="story__media reveal">
+          <Picture src={photos.salon} formats={fmt} widths={[400, 720]} sizes="(min-width: 900px) 34vw, 80vw" alt={c.salonAlt} class="arch" />
+          <blockquote class="story__quote">
+            <p>„{c.storyQuote}”</p>
+            <cite>— {c.storyQuoteBy}</cite>
+          </blockquote>
+        </div>
+        <div class="story__text">
+          <p class="kicker">{c.storyKicker}</p>
+          <h2>{c.storyTitle}</h2>
+          <p class="lead">{c.storyText}</p>
+          <ol class="details">
+            {c.storyDetails.map(([h, p]) => <li class="reveal"><h3>{h}</h3><p>{p}</p></li>)}
+          </ol>
+        </div>
+      </div>
+    </section>
+
+    <section id="services" class="services">
+      <div class="wrap">
+        <header class="head">
+          <p class="kicker">{c.servicesKicker}</p>
+          <h2>{c.servicesTitle}</h2>
+          <p class="lead">{c.servicesLead}</p>
+        </header>
+        <ul class="cards">
+          {services.filter((s) => s.img).map((s) => (
+            <li class="card reveal">
+              <Picture src={s.img!} formats={fmt} widths={[360, 600]} sizes="(min-width: 1000px) 24vw, (min-width: 600px) 45vw, 88vw" alt="" class="card__img" />
+              <h3>{s[lang][0]}</h3>
+              <p>{s[lang][1]}</p>
+              <p class="price">{c.from} <strong>{money(lang, s.from)}</strong></p>
+            </li>
+          ))}
+        </ul>
+        <ul class="tiles">
+          {services.filter((s) => !s.img).map((s) => (
+            <li class="tile reveal">
+              <h3>{s[lang][0]}</h3>
+              <p>{s[lang][1]}</p>
+              <p class="price">{c.from} <strong>{money(lang, s.from)}</strong></p>
+            </li>
+          ))}
+        </ul>
+        <p class="center"><a class="btn btn--line" href="#prices">{c.seePrices}</a></p>
+      </div>
+    </section>
+
+    <section class="lab">
+      <div class="wrap lab__in">
+        <Picture src={photos.nashi} formats={fmt} widths={[400, 720]} sizes="(min-width: 900px) 36vw, 88vw" alt={c.labAlt} class="lab__img arch reveal" />
+        <div>
+          <p class="kicker">Hair Laboratory</p>
+          <h2>{c.labTitle}</h2>
+          <p class="lead">{c.labText}</p>
+          <ul class="lab__items">{c.labItems.map((i) => <li>{i}</li>)}</ul>
+          <p class="lab__brands"><span>{c.labBrands}</span> Nashi Argan · Davines · Dr. Sorbie · Donatti · ELAN</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="prices" class="prices">
+      <div class="wrap narrow">
+        <header class="head">
+          <p class="kicker">{c.pricesKicker}</p>
+          <h2>{c.pricesTitle}</h2>
+          <p class="lead">{c.pricesLead}</p>
+        </header>
+        {prices.map((cat, i) => (
+          <details name="prices" open={i === 0}>
+            <summary>{cat[lang]}<span>{c.from} {money(lang, Math.min(...cat.items.map((it) => it[2])))}</span></summary>
+            <ul class="pricelist">
+              {cat.items.map(([ro, ru, min, max]) => (
+                <li><span>{lang === 'ro' ? ro : ru}</span><i></i><strong>{money(lang, min, max)}</strong></li>
+              ))}
+            </ul>
+          </details>
+        ))}
+        <p class="center"><a class="btn btn--dark" href={site.booking} target="_blank" rel="noopener">{c.book}</a></p>
+      </div>
+    </section>
+
+    <section id="team" class="team">
+      <div class="wrap">
+        <header class="head">
+          <p class="kicker">{c.teamKicker}</p>
+          <h2>{c.teamTitle}</h2>
+          <p class="lead">{c.teamLead}</p>
+        </header>
+        <Picture src={photos.team} formats={fmt} widths={[640, 1000, 1600]} sizes="(min-width: 1200px) 1140px, 94vw" alt={c.teamAlt} class="team__photo reveal" />
+        <ul class="people">
+          {team.map((p) => (
+            <li class="reveal">
+              <Image src={p.img} width={88} height={88} alt="" />
+              <strong>{p.name}</strong>
+              <span>{p[lang]}</span>
+              <small>★ {reviewsLabel(lang, p.reviews)}</small>
+            </li>
+          ))}
+        </ul>
+        <p class="center muted">{c.teamMore}</p>
+      </div>
+    </section>
+
+    <section id="gallery" class="gallery">
+      <div class="wrap">
+        <header class="head">
+          <p class="kicker">{c.galleryKicker}</p>
+          <h2>{c.galleryTitle}</h2>
+        </header>
+        <div class="filters">
+          {c.filters.map(([id, label]) => (
+            <label><input type="radio" name="g" value={id} checked={id === 'all'} />{label}</label>
+          ))}
+        </div>
+        <ul class="masonry">
+          {gallery.map((g, i) => (
+            <li data-cat={g.cat}>
+              <button class="ph" popovertarget={`ph${i}`} aria-label={g[lang]}>
+                <Picture src={g.img} formats={fmt} widths={[320, 520]} sizes="(min-width: 1000px) 24vw, (min-width: 600px) 32vw, 48vw" alt={g[lang]} />
+              </button>
+              <div id={`ph${i}`} popover class="lightbox">
+                <Picture src={g.img} formats={fmt} widths={[800, 1200]} sizes="90vw" alt={g[lang]} />
+                <button popovertarget={`ph${i}`} popovertargetaction="hide" aria-label={c.close}>✕</button>
+              </div>
+            </li>
+          ))}
+        </ul>
+        <p class="center">
+          <a class="btn btn--line" href={site.instagram} target="_blank" rel="noopener">{c.igMore} · @happiness.beauty.salon</a>
+          <span class="muted ig">{c.igFollowers}</span>
+        </p>
+      </div>
+    </section>
+
+    <section id="reviews" class="reviews">
+      <div class="wrap">
+        <header class="head reviews__head">
+          <p class="kicker">{c.reviewsKicker}</p>
+          <h2>{c.reviewsTitle}</h2>
+          <p class="score"><strong>{rating}</strong><span class="stars" aria-hidden="true">★★★★★</span><span>{reviewsLabel(lang, site.reviewCount)} {c.onGoogle}</span></p>
+          <ul class="chips">
+            {c.topics.map(([label, n]) => <li>{label} <b>{n}</b></li>)}
+          </ul>
+          <p class="lead">{c.reviewsLead}</p>
+        </header>
+        <ul class="quotes">
+          {reviews.map((r) => (
+            <li class="quote" lang={r.lang}>
+              <span class="stars" aria-label="5/5">★★★★★</span>
+              <p>{r.text}</p>
+              <cite>{r.name} · Google</cite>
+            </li>
+          ))}
+        </ul>
+        <p class="center"><a class="btn btn--line" href={site.maps} target="_blank" rel="noopener">{c.allReviews}</a></p>
+      </div>
+    </section>
+
+    <section id="contact" class="visit">
+      <div class="wrap visit__in">
+        <div class="visit__info">
+          <p class="kicker">{c.visitKicker}</p>
+          <h2>{c.visitTitle}</h2>
+          <dl>
+            <dt>{c.addressLabel}</dt>
+            <dd>{c.address}<br /><small>{c.near}</small></dd>
+            <dt>{c.hoursLabel}</dt>
+            <dd>{c.hours}</dd>
+            <dt>{c.phoneLabel}</dt>
+            <dd><a href={`tel:${site.phone}`}>{site.phoneLabel}</a></dd>
+            <dt>{c.socialLabel}</dt>
+            <dd><a href={site.instagram} target="_blank" rel="noopener">Instagram</a> · <a href={site.facebook} target="_blank" rel="noopener">Facebook</a></dd>
+          </dl>
+          <div class="actions">
+            <a class="btn btn--dark" href={site.booking} target="_blank" rel="noopener">{c.book}</a>
+            <a class="btn btn--line" href={site.maps} target="_blank" rel="noopener">{c.directions}</a>
+          </div>
+        </div>
+        <iframe class="map" src={site.mapEmbed} title={c.mapTitle} loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+      </div>
+    </section>
+
+    <section class="cta">
+      <div class="wrap cta__in">
+        <Mark class="cta__mark" aria-hidden="true" />
+        <h2>{c.ctaTitle}</h2>
+        <p class="lead">{c.ctaText}</p>
+        <a class="btn btn--gold" href={site.booking} target="_blank" rel="noopener">{c.book}</a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <div class="wrap foot__in">
+      <a class="logo logo--light" href={path(lang)} aria-label="Happiness Beauty Salon">
+        <Mark class="logo__mark" aria-hidden="true" />
+        <span class="logo__word">happiness</span>
+      </a>
+      <p>{c.address}<br />{c.hours} · <a href={`tel:${site.phone}`}>{site.phoneLabel}</a></p>
+      <p class="muted">© {new Date().getFullYear()} S.R.L. „Happiness Beauty Salon”. {c.rights}</p>
+    </div>
+  </footer>
+
+  <nav class="dock" aria-label={c.bookShort}>
+    <a class="btn btn--line" href={`tel:${site.phone}`}>{c.call}</a>
+    <a class="btn btn--dark" href={site.booking} target="_blank" rel="noopener">{c.bookShort}</a>
+  </nav>
+</body>
+</html>
